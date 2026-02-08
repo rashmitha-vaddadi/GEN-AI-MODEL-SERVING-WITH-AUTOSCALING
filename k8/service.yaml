@@ -1,0 +1,20 @@
+# Service exposes pods externally
+# LoadBalancer = manages incoming traffic and ensures scalability and availability 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: genai-server
+  labels:
+    app: genai-server
+spec:
+  type: LoadBalancer  # Creates AWS ELB
+  
+  ports:
+  - port: 80           # External port
+    targetPort: 8000   # Pod port
+    protocol: TCP
+    name: http
+  
+  selector:
+    app: genai-server  # Routes to pods with this label

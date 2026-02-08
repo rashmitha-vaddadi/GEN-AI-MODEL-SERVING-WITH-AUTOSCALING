@@ -1,0 +1,65 @@
+# I need to tell Kubernetes:
+# 1. What image to run (from ECR)
+# 2. How many replicas
+# 3. Resource limits
+# 4. Health checks
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genai-server
+  labels:
+    app: genai-server
+spec:
+  replicas: 1  # Start with 2 pods
+  
+  selector:
+    matchLabels:
+      app: genai-server
+  
+  template:
+    metadata:
+      labels:
+        app: genai-server
+      annotations:
+        # Tell Prometheus to scrape metrics
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    
+    spec:
+      containers:
+      - name: genai-api
+        image: 259030234207.dkr.ecr.us-east-1.amazonaws.com/genai-server:v2 # Replace with your ECR URI
+        
+        ports:
+        - containerPort: 8000
+          name: http
+        
+        # Resource requests (guaranteed)
+        # Resource limits (maximum)
+        resources:
+          requests:
+            cpu: "250m"      
+            memory: "256Mi"    
+          limits:
+            cpu: "500m"  
+            memory: "512Mi"    
+        
+        # Health checks
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3

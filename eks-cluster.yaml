@@ -1,0 +1,34 @@
+# What do I need to tell AWS?
+# 1. Cluster name
+# 2. Region
+# 3. Kubernetes version
+# 4. Node configuration
+
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: genai-cluster
+  region: us-east-1  # Cheapest region
+  version: "1.30"    # Stable K8s version
+
+# Node groups = EC2 instances that run your pods
+nodeGroups:
+  - name: genai-nodes
+    instanceType: t3.small  # Free tier eligible
+    desiredCapacity: 2      # Start with 2 nodes
+    minSize: 2
+    maxSize: 5              # For autoscaling later
+    
+    # Cost optimization
+    volumeSize: 20          # GB per node (default 80)
+    
+    # SSH access (optional, for debugging)
+    ssh:
+      allow: false          # Don't need SSH for this project
+    
+    # IAM permissions for nodes
+    iam:
+      withAddonPolicies:
+        autoScaler: true    # For Cluster Autoscaler
+        cloudWatch: true    # For logging
